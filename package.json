@@ -1,0 +1,62 @@
+{
+  "name": "electrace",
+  "version": "1.2.0",
+  "description": "本地路由追踪、IP 归属地和 ASN 查询工具",
+  "main": "main.js",
+  "scripts": {
+    "geo": "node --use-env-proxy scripts/geo.cjs",
+    "geo:verify": "node scripts/geo.cjs --verify",
+    "icons": "node scripts/icons.mjs",
+    "build": "node scripts/mapkit.mjs && tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "test": "node --test",
+    "test:desktop": "npm run build && node scripts/smoke.cjs",
+    "test:features": "npm run build && node scripts/features.cjs",
+    "test:routes": "npm run build && node scripts/routes.cjs",
+    "test:services": "npm run build && node scripts/services.cjs",
+    "test:apple": "npm run build && node scripts/mapkit.cjs",
+    "test:live": "npm run build && node scripts/live-sources.cjs",
+    "check": "npm run build && npm test",
+    "package:all": "npm run build && node scripts/package.mjs darwin arm64 && node scripts/package.mjs win32 x64 && node scripts/package.mjs linux x64",
+    "archive": "node scripts/archive.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "@electron/packager": "^20.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/d3-geo": "^3.1.1",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "csv-parse": "^7.0.3",
+    "d3-geo": "^3.1.2",
+    "electron": "^45.8.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.94.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "world-atlas": "^2.0.2"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.5.0",
+    "mmdb-lib": "^3.0.5"
+  },
+  "productName": "Electrace",
+  "private": true,
+  "engines": {
+    "node": ">=24.5"
+  }
+}

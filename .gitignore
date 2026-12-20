@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.cache/
+data/*.mmdb
+data/networks.json
+dist/
+release/
+*.log
+data/*.xdb
