@@ -152,7 +152,7 @@ function execute(run, signal, append, command, launch) {
 class TraceRunner {
   constructor(
     geo,
-    { platform = process.platform, launch = spawn, resolve = lookup, next, lookups } = {},
+    { platform = process.platform, launch = spawn, resolve = lookup, next, lookups, origin } = {},
   ) {
     this.geo = geo
     this.platform = platform
@@ -160,6 +160,7 @@ class TraceRunner {
     this.resolve = resolve
     this.next = next
     this.lookups = lookups
+    this.origin = origin
   }
   stop() {
     this.controller?.abort()
@@ -211,12 +212,17 @@ class TraceRunner {
       notify(run)
       run.address = await resolveTarget(host, config.family, signal, this.resolve)
       signal.throwIfAborted()
+      const command = await this.command(run.address, config)
+      signal.throwIfAborted()
+      if (this.origin && settings.locateOrigin && settings.locateOrigin !== 'off') {
+        notify(run)
+        run.origin = await this.origin(run.address, config, settings, this.geo, signal)
+        signal.throwIfAborted()
+      }
       run.libraries = structuredClone(this.geo.dataStatus?.())
       run.destination = (batch || this.geo).lookup(run.address)
       run.state = 'running'
       notify(run)
-      const command = await this.command(run.address, config)
-      signal.throwIfAborted()
       if (config.duration) {
         run.deadline = Date.now() + 1000 * config.duration
         deadline = setTimeout(() => controller.abort('duration'), 1000 * config.duration)

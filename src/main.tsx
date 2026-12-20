@@ -280,6 +280,8 @@ function App({ boot: initial }: { boot: Boot }) {
     try {
       const trace = await api.start({ host, config: active }, ++sequence.current)
       sequence.current++
+      if (trace.originMode)
+        setBoot((old) => ({ ...old, settings: { ...old.settings, locateOrigin: trace.originMode! } }))
       setRun(trace)
       if (trace.warning) notify(describe(trace.warning))
       setHistory(await api.list())

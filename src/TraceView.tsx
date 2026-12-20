@@ -263,7 +263,11 @@ function Summary(p: Props) {
           <Chart hops={run.hops} select={select} selected={selected} />
         </>
       ) : (
-        p.busy && <p className="waiting">{tr('等待首跳响应…')}</p>
+        p.busy && (
+          <p className="waiting">
+            {run.state === 'resolving' && run.address ? tr('正在定位出口…') : tr('等待首跳响应…')}
+          </p>
+        )
       )}
     </aside>
   )
@@ -751,7 +755,12 @@ export function TraceView(props: Props) {
     props.busy && !all?.waiting && all?.config.duration && !props.selected
       ? all.previous?.at(-1)
       : undefined
-  const mapHops = lastComplete ? visibleHops(lastComplete.hops, display) : p.run?.hops || empty
+  const routeHops = lastComplete ? visibleHops(lastComplete.hops, display) : p.run?.hops || empty
+  const origin = p.run?.origin
+  const mapHops = useMemo<Hop[]>(
+    () => (origin ? [{ hop: '0', nodes: [origin], ips: [], times: [] }, ...routeHops] : routeHops),
+    [origin, routeHops],
+  )
   useEffect(() => {
     setCompact(false)
   }, [all?.id])

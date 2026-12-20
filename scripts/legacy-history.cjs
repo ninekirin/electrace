@@ -38,6 +38,7 @@ function seed(profile) {
     const run = {
       ...sample(8000),
       id: 'old-multiple-samples',
+      origin: { ip: '', country: '日本', city: '东京', lat: 35.68, lon: 139.76 },
       host,
       address: ip,
       destination: node,
@@ -79,8 +80,13 @@ async function verify({ page, app, click, end }) {
   await page.getByRole('button', { name: host, exact: true }).waitFor()
   await assertVisible('.history-page')
   await click(host)
-  await page.locator('.pin-anchor').first().waitFor()
-  assert.match(await page.locator('.pin-anchor').first().getAttribute('aria-label'), /广州市/)
+  await page.locator('.pin-anchor').nth(1).waitFor()
+  assert.equal(await page.locator('.pin-anchor[aria-label*="起点"][aria-label*="东京"]').count(), 1)
+  assert.equal(await page.locator('.hops tbody tr').count(), 1)
+  assert.match(
+    await page.locator('.pin-anchor[aria-label*="广州市"]').first().getAttribute('aria-label'),
+    /广州市/,
+  )
   await assertVisible('.trace-view')
   await click('查看第 1 跳')
   await page.locator('aside.detail .node-details').getByText(label, { exact: true }).waitFor()
@@ -95,6 +101,7 @@ async function verify({ page, app, click, end }) {
     const copy = await app.evaluate(() => globalThis.copied)
     assert.ok(copy.split(label).length > 3, format + ' should include every round')
     assert.match(copy, /ptr\.example/)
+    assert.doesNotMatch(copy, /东京|139\.76/)
     assert.ok(!unwanted.test(copy), 'Unexpected legacy fields in ' + format)
   }
   await click('稳定性')

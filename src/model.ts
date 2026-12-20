@@ -99,6 +99,7 @@ export type Preview = { paths: { path: string; sample: string }[]; values: Setti
 export type Settings = {
   theme: 'dark' | 'light' | 'system'
   saveHistory: boolean
+  locateOrigin: 'ask' | 'on' | 'local' | 'off'
   proxy: boolean
   language: Language
   provider: Provider
@@ -112,6 +113,8 @@ export type Settings = {
 export type State =
   'resolving' | 'running' | 'reached' | 'failed' | 'incomplete' | 'stopped' | 'demo' | 'finished'
 export type Run = {
+  origin?: NodeInfo
+  originMode?: Settings['locateOrigin']
   id: string
   host: string
   config: Config

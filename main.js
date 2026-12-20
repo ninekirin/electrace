@@ -49,7 +49,11 @@ const serviceFetch = (url, opts) =>
   })
 const updates = new DatabaseUpdates(geo, serviceFetch)
 const lookups = new LookupService({ geo, next, vault, fetch: serviceFetch })
-const runner = new TraceRunner(geo, { next, lookups })
+const runner = new TraceRunner(geo, {
+  next,
+  lookups,
+  origin: (...args) => require('./desktop/origin').locateOrigin(...args, { ask: askOrigin }),
+})
 let store,
   current,
   rechecked,
@@ -74,6 +78,23 @@ const links = {
   ipip: 'https://www.ipip.net/document/api_city.html',
   nextv4: 'https://api.nxtrace.org/v4/api-tokens',
   nextdata: 'https://github.com/nxtrace/NTrace-core/blob/main/README_zh_CN.md',
+}
+
+async function askOrigin(signal) {
+  const owner = win
+  if (!owner || owner.isDestroyed() || signal.aborted) return false
+  const { response } = await dialog.showMessageBox(owner, {
+    type: 'question',
+    message: tr('允许查询公网出口 IP 吗？'),
+    detail: tr('ipify 或 IP.SB 会看到出口 IP。位置在本机查询。'),
+    buttons: [tr('允许'), tr('仅本地')],
+    defaultId: 1,
+    cancelId: 1,
+    signal,
+  })
+  if (signal.aborted || owner !== win) return false
+  store.setSettings({ ...store.getSettings(), locateOrigin: response === 0 ? 'on' : 'local' })
+  return response === 0
 }
 
 async function proxy(enabled) {
@@ -255,7 +276,7 @@ function register() {
     } catch {
       run.warning = '本次记录未能保存，请检查磁盘空间'
     }
-    return run
+    return { ...run, originMode: store.getSettings().locateOrigin }
   })
   handle('stop', () => runner.stop())
   handle('list', () => store.list())

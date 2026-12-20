@@ -53,7 +53,9 @@ function Preview({
         const p = group.find((item) => String(item.hop) === selected) || group[0]
         const next = hops[(hops.indexOf(selected || '') + 1) % hops.length]
         const title = group
-          .map((item) => tr('第 {hop} 跳', { hop: item.hop }) + ' · ' + item.title)
+          .map((item) =>
+            item.hop === 0 ? item.title : tr('第 {hop} 跳', { hop: item.hop }) + ' · ' + item.title,
+          )
           .join('\n')
         return (
           <button
@@ -66,7 +68,7 @@ function Preview({
             aria-pressed={selected === String(p.hop)}
             style={{ left: (p.x / width) * 100 + '%', top: (p.y / height) * 100 + '%' }}
           >
-            {p.hop}
+            {p.hop === 0 ? '●' : p.hop}
             {hops.length > 1 && <b>+{hops.length - 1}</b>}
           </button>
         )
@@ -137,10 +139,11 @@ export function AppleMap(props: Props) {
             selected: Number(selected || 0),
             points: points.map((p) => ({
               hop: Number(p.hop),
+              origin: p.hop === '0',
               lat: p.node.lat,
               lon: p.node.lon,
               primary: p.primary,
-              title: mapPlace(p.node),
+              title: (p.hop === '0' ? tr('起点') + ' · ' : '') + mapPlace(p.node),
             })),
           }
       api.appleMap(message).then(

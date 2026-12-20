@@ -343,6 +343,25 @@ export function SettingsDialog({
           </div>
           <div className="setting">
             <div>
+              <label htmlFor="locate-origin">{tr('定位公网出口')}</label>
+              <p>{tr('ipify / IP.SB 获取出口 IP，离线定位')}</p>
+            </div>
+            <select
+              id="locate-origin"
+              disabled={busy}
+              value={next.locateOrigin}
+              onChange={(e) =>
+                set({ ...next, locateOrigin: e.target.value as typeof next.locateOrigin })
+              }
+            >
+              <option value="ask">{tr('首次询问')}</option>
+              <option value="on">{tr('允许联网')}</option>
+              <option value="local">{tr('仅本地')}</option>
+              <option value="off">{tr('关闭')}</option>
+            </select>
+          </div>
+          <div className="setting">
+            <div>
               <label htmlFor="map-proxy">{tr('在线查询、OSM 和引擎下载使用本机代理')}</label>
               <p>http://127.0.0.1:7890</p>
             </div>

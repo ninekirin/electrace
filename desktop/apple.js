@@ -25,8 +25,8 @@ function mapPayload(payload, zoom = 1) {
     hybrid: !!payload.hybrid,
     selected: integer(payload.selected, 0, 64),
     fit: integer(payload.fit, 0, 1e8),
-    points: payload.points.map((p) => ({
-      hop: integer(p.hop, 1, 64),
+    points: payload.points.map((p, i) => ({
+      hop: integer(p.hop, i === 0 && p.origin === true ? 0 : 1, 64),
       lat: bound(p.lat, -90, 90),
       lon: bound(p.lon, -180, 180),
       primary: !!p.primary,

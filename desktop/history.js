@@ -8,6 +8,7 @@ const defaults = {
   theme: 'dark',
   saveHistory: true,
   proxy: false,
+  locateOrigin: 'ask',
   language: 'zh-CN',
   provider: 'offline',
   nextRegion: 'auto',
@@ -22,6 +23,7 @@ function preferences(value) {
     !['dark', 'light', 'system'].includes(value?.theme) ||
     typeof value.saveHistory !== 'boolean' ||
     typeof value.proxy !== 'boolean' ||
+    !['ask', 'on', 'local', 'off'].includes(value.locateOrigin ?? 'ask') ||
     !['auto', 'city', 'ip2region'].includes(value.geoDisplay ?? 'auto') ||
     !['auto', 'asn', 'ipinfo'].includes(value.asnDisplay ?? 'auto') ||
     !['zh-CN', 'zh-TW', 'en'].includes(value.language ?? defaults.language) ||
@@ -34,6 +36,7 @@ function preferences(value) {
     theme: value.theme,
     saveHistory: value.saveHistory,
     proxy: value.proxy,
+    locateOrigin: value.locateOrigin ?? 'ask',
     language: value.language ?? defaults.language,
     provider: value.provider ?? defaults.provider,
     nextRegion: value.nextRegion ?? defaults.nextRegion,

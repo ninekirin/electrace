@@ -338,3 +338,23 @@ test('incomplete custom City or ASN records never acquire details from another s
     undefined,
   )
 })
+
+test('origin is resolved before probes and is excluded from trace counts and exports', async () => {
+  const order = []
+  const runner = new TraceRunner(new Geo(), {
+    origin: async () => {
+      order.push('origin')
+      return { city: 'StartFixture', ip: '', lat: 30, lon: 110 }
+    },
+    launch: () => {
+      order.push('probe')
+      return fakeProcess(' 1 1.2.4.8 2 ms\n')
+    },
+  })
+  const run = await runner.start({ host: '1.2.4.8' }, () => {}, { locateOrigin: 'on' })
+  assert.deepEqual(order, ['origin', 'probe'])
+  assert.equal(run.hops.length, 1)
+  assert.equal(run.origin.city, 'StartFixture')
+  for (const type of ['json', 'txt', 'csv'])
+    assert.doesNotMatch(require('../desktop/export').report(run, type), /StartFixture/)
+})

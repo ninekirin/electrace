@@ -616,5 +616,15 @@
   "检查网络出口": "Check the interface",
   "未获取到路由信息": "Route unavailable",
   "检查域名、IP 版本和 DNS": "Check hostname, IP version and DNS",
-  "未检测到隧道接口": "No tunnel interfaces found"
+  "未检测到隧道接口": "No tunnel interfaces found",
+  "定位公网出口": "Locate public egress",
+  "ipify / IP.SB 获取出口 IP，离线定位": "ipify / IP.SB for public IP, offline geolocation",
+  "起点": "Start",
+  "正在定位出口…": "Locating egress…",
+  "允许查询公网出口 IP 吗？": "Allow public IP lookup?",
+  "ipify 或 IP.SB 会看到出口 IP。位置在本机查询。": "ipify or IP.SB will see your public IP. Geolocation runs locally.",
+  "允许": "Allow",
+  "仅本地": "Local only",
+  "首次询问": "Ask first",
+  "允许联网": "Allow online lookup"
 }

@@ -26,10 +26,13 @@ async function test() {
     page.on('pageerror', (e) => errors.push(e.message))
     await page.locator('.command').waitFor()
     assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), profile)
-    await app.evaluate(({ app }) => {
+    await app.evaluate(async ({ app }) => {
       const requireLocal = process
         .getBuiltinModule('node:module')
         .createRequire(app.getAppPath() + '/main.js')
+      const { routeSource } = requireLocal('./desktop/origin.js')
+      if ((await routeSource('127.0.0.1', AbortSignal.timeout(2000))) !== '127.0.0.1')
+        throw Error('Bad route source')
       const { TraceRunner } = requireLocal('./desktop/runner.js')
       globalThis.tried = []
       const stars = '  1  * * *\n  2  * * *\n  3  * * *\n'

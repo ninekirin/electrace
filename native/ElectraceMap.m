@@ -78,11 +78,11 @@
     MKMarkerAnnotationView *marker = (MKMarkerAnnotationView *)[view dequeueReusableAnnotationViewWithIdentifier:@"electrace"];
     if (!marker) marker = [[MKMarkerAnnotationView alloc] initWithAnnotation:pin reuseIdentifier:@"electrace"];
     marker.annotation = pin;
-    marker.glyphText = @(pin.step).stringValue;
+    marker.glyphText = pin.step == 0 ? @"●" : @(pin.step).stringValue;
     marker.animatesWhenAdded = NO;
     marker.canShowCallout = YES;
-    marker.markerTintColor = pin.step == self.highlighted ? NSColor.systemOrangeColor : [NSColor colorWithSRGBRed:0.015 green:0.49 blue:0.4 alpha:1];
-    marker.displayPriority = pin.step == self.highlighted ? MKFeatureDisplayPriorityRequired : MKFeatureDisplayPriorityDefaultHigh;
+    marker.markerTintColor = pin.step > 0 && pin.step == self.highlighted ? NSColor.systemOrangeColor : [NSColor colorWithSRGBRed:0.015 green:0.49 blue:0.4 alpha:1];
+    marker.displayPriority = pin.step > 0 && pin.step == self.highlighted ? MKFeatureDisplayPriorityRequired : MKFeatureDisplayPriorityDefaultHigh;
     return marker;
 }
 - (void)mapView:(MKMapView *)view didSelectAnnotationView:(MKAnnotationView *)annotationView {
@@ -257,7 +257,7 @@
         ETHop *target = nil;
         for (ETHop *pin in view.annotations) {
             if (![pin isKindOfClass:ETHop.class]) continue;
-            BOOL active = pin.step == self.highlighted;
+            BOOL active = pin.step > 0 && pin.step == self.highlighted;
             MKMarkerAnnotationView *marker = (MKMarkerAnnotationView *)[view viewForAnnotation:pin];
             if ([marker isKindOfClass:MKMarkerAnnotationView.class]) {
                 marker.markerTintColor = active ? NSColor.systemOrangeColor : [NSColor colorWithSRGBRed:0.015 green:0.49 blue:0.4 alpha:1];

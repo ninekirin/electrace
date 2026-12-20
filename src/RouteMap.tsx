@@ -89,15 +89,14 @@ function plot(
     for (const group of [...groups].reverse()) {
       const { items } = group
       const active = items.find((n) => n.hop === selected)
-      const final = finished && items.includes(primary.at(-1)!)
+      const final = finished && primary.at(-1)?.hop !== '0' && items.includes(primary.at(-1)!)
       const item = active || (final ? items.at(-1)! : items[0])
       const xy = map.latLngToContainerPoint(item.coord)
       const steps = [...new Set(items.map((n) => n.hop))]
       const title = items
         .map(
           (n) =>
-            '#' +
-            n.hop +
+            (n.hop === '0' ? tr('起点') : '#' + n.hop) +
             '  ' +
             mapPlace(n.node) +
             '  ' +
@@ -108,7 +107,7 @@ function plot(
         .join('\n')
       const pin = document.createElement('span')
       pin.className = 'pin' + (active ? ' active' : '') + (final ? ' end' : '') + (online ? ' osm' : '')
-      pin.textContent = item.hop
+      pin.textContent = item.hop === '0' ? '●' : item.hop
       if (steps.length > 1) {
         const badge = document.createElement('b')
         badge.textContent = '+' + (steps.length - 1)
@@ -136,9 +135,14 @@ function plot(
         ) {
           map.setView(item.coord, Math.min(map.getZoom() + 2, map.getMaxZoom()), { animate: false })
         }
-        select(steps[(steps.indexOf(selected || '') + 1) % steps.length])
+        const next = steps[(steps.indexOf(selected || '') + 1) % steps.length]
+        select(next)
       })
-      const city = mapPlace(item.node)
+      const start = items.find((n) => n.hop === '0')
+      const city =
+        start && (!active || active === start)
+          ? tr('起点') + ' · ' + mapPlace(start.node)
+          : mapPlace(item.node)
       if (!city) continue
       const caption = document.createElement('span')
       caption.textContent = city
