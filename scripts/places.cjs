@@ -12,8 +12,7 @@ function build(features) {
     if (!/^[A-Z]{2}$/.test(code) || geometry.type !== 'Point') continue
     const [x, y] = geometry.coordinates
     if (!Number.isFinite(x) || Math.abs(x) > 180 || !Number.isFinite(y) || Math.abs(y) > 90) continue
-    const aliases = [p.NAME, p.NAMEASCII, p.NAME_EN]
-    if (['CN', 'TW', 'HK', 'MO'].includes(code)) aliases.push(p.NAME_ZH, p.NAME_ZHT)
+    const aliases = [p.NAME, p.NAMEASCII, p.NAME_EN, p.NAME_ZH, p.NAME_ZHT]
     const keys = new Set(
       aliases
         .filter((v) => typeof v === 'string' && v.trim())

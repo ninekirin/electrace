@@ -11,7 +11,7 @@ type Props = {
   runId: string
   selected?: string
   menu: boolean
-  anycast: boolean
+  emptyLabel: string
   select?: (hop: string) => void
   fallback: () => void
 }
@@ -78,7 +78,7 @@ function Preview({
   )
 }
 export function AppleMap(props: Props) {
-  const { points, theme, runId, selected, menu, anycast } = props
+  const { points, theme, runId, selected, menu, emptyLabel } = props
   const container = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(0)
   const [hybrid, setHybrid] = useState(false)
@@ -225,9 +225,7 @@ export function AppleMap(props: Props) {
       <div className="apple-toolbar">
         <span className="apple-state">
           {!points.length
-            ? anycast
-              ? tr('任播地址没有唯一可标注的位置')
-              : tr('暂无可定位节点')
+            ? emptyLabel
             : backup
               ? state?.previewStatus === -1
                 ? tr('地图加载失败')

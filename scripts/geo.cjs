@@ -10,7 +10,7 @@ const release = '2026-12'
 const regionVersion = 'cbedc5162f6f6731ce94ce9b11af3205f5ccbe0d'
 const ipinfoVersion = '2.0.0-2026-12-19'
 const expected = {
-  'places.json': 'e85995dea3e9f805e464b0e519f43d0734df55e125a7c65fd8decf32f9a2b8c1',
+  'places.json': '9d4d0ad7305a4bba74e683f469453e2bc071e6f4b8e11db2069538003be600ae',
   'ipinfo.mmdb': 'd9cbd8df1f0d44e4b53c4bd2bb8aab96513c7919dbd632c8429869eff49e20cb',
   'ip2region_v4.xdb': 'b2a4513fb7f0a2fb4c7e17f47cb6628f5c7bf9a701678ebd49d09636ec861996',
   'ip2region_v6.xdb': 'ff19d609aed160428dc1070af2a9bcd1ddefbb2e74704086f6da701e4ef586f4',

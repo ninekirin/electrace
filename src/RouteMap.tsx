@@ -183,7 +183,14 @@ export function RouteMap(props: Props) {
   const hasApple = useContext(AppleMapSupport)
   const apple = mapProvider === 'apple' && hasApple
   const online = mapProvider === 'osm'
-  const anycast = hops.some((h) => h.nodes.some((n) => n.online?.anycast))
+  const nodes = hops.flatMap((h) => h.nodes).filter((n) => !n.scope)
+  const emptyLabel = nodes.some((n) => n.onlinePending)
+    ? tr('正在查询…')
+    : !nodes.length
+      ? tr('暂无可定位的公网节点')
+      : nodes.every((n) => n.online?.anycast)
+        ? tr('任播地址没有唯一可标注的位置')
+        : tr('暂无可定位节点')
   const el = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const [menu, setMenu] = useState(false)
@@ -291,7 +298,7 @@ export function RouteMap(props: Props) {
       <div className="map" ref={el} aria-label={tr('可缩放路由地图')} />
       {apple && (
         <AppleMap
-          {...{ points, theme, runId, selected, menu, anycast }}
+          {...{ points, theme, runId, selected, menu, emptyLabel }}
           select={onSelect}
           fallback={() => {
             setFailed(true)
@@ -372,11 +379,7 @@ export function RouteMap(props: Props) {
               <Scan size={16} />
             </button>
           </div>
-          {!apple && hops.length > 0 && !points.length && (
-            <div className="no-map">
-              {anycast ? tr('任播地址没有唯一可标注的位置') : tr('暂无可定位的公网节点')}
-            </div>
-          )}
+          {!apple && hops.length > 0 && !points.length && <div className="no-map">{emptyLabel}</div>}
           <div className="map-credit">
             {online ? (
               <>

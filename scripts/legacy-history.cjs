@@ -6,7 +6,7 @@ const { History } = require('../desktop/history')
 const { options } = require('../trace')
 const host = 'legacy.example'
 const ip = '203.0.113.42'
-const label = 'Archive City'
+const label = '中国 · 广东省 · 广州市 · 示例网络'
 const unwanted = /UnusedFixture|(?:AS|\b)64508\b|offlineAsn|alternative|conflict|冲突/i
 function seed(profile) {
   const db = new History(join(profile, 'history.sqlite'))
@@ -25,7 +25,7 @@ function seed(profile) {
       conflict: 'UnusedFixture',
       offlineAsn: { asn: 64508 },
       alternative: { country: 'UnusedFixture', city: 'UnusedFixture' },
-      online: { source: 'IPIP.NET', label, city: label, lat: 31, lon: 120 },
+      online: { source: 'NextTrace API v3', label },
     }
     const resolved = { ...node, ptrState: 'ok', hostname: 'ptr.example', ptr: ['ptr.example'] }
     const sample = (offset) => ({
@@ -45,7 +45,7 @@ function seed(profile) {
       round: 3,
       started,
       roundStart: started + 8000,
-      geoProvider: 'ipip',
+      geoProvider: 'nexttrace',
       previous: [sample(0), sample(4000)],
     }
     assert.equal(db.add(run), true)
@@ -80,7 +80,7 @@ async function verify({ page, app, click, end }) {
   await assertVisible('.history-page')
   await click(host)
   await page.locator('.pin-anchor').first().waitFor()
-  assert.match(await page.locator('.pin-anchor').first().getAttribute('aria-label'), /Archive City/)
+  assert.match(await page.locator('.pin-anchor').first().getAttribute('aria-label'), /广州市/)
   await assertVisible('.trace-view')
   await click('查看第 1 跳')
   await page.locator('aside.detail .node-details').getByText(label, { exact: true }).waitFor()

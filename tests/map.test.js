@@ -71,3 +71,32 @@ test('ambiguous city names never resolve to a guessed location', () => {
   const index = build([city('US', 'Town', 1), city('US', 'Town', 2), city('CA', 'Town', 3)])
   assert.deepEqual(index, { 'CA/town': [40, 3] })
 })
+
+test('NextTrace text-only history plots cities without mixing in offline IP metadata', () => {
+  const { mapPosition } = require('../src/mapPosition.mts')
+  const { visibleNode } = require('../desktop/visible.mjs')
+  const { parseNali } = require('../desktop/lookups')
+  const ip = '203.0.113.42'
+  const point = (fields) => {
+    const online = parseNali(ip + ' [AS64501, ' + fields + ']', ip)
+    const n = visibleNode({ ip, online, lat: 10, lon: 12, city: 'Unused' })
+    const result = mapPosition(n)
+    assert.equal(n.lat, undefined)
+    assert.equal(n.city, undefined)
+    return result
+  }
+  for (const [fields, lat, lon] of [
+    ['中国, 广东省, 广州市, 示例网络', 23, 113],
+    ['中国, 北京, 电信', 40, 116],
+    ['美国, 加利福尼亚州, 洛杉矶, Example', 34, -118],
+    ['日本, 东京, Example', 36, 140],
+    ['United States, California, Los Angeles, Example', 34, -118],
+    ['新加坡, Example', 1, 104],
+    ['中国, 香港, Example', 22, 114],
+  ]) {
+    const pin = point(fields)
+    assert.ok(pin && Math.abs(pin.lat - lat) < 1 && Math.abs(pin.lon - lon) < 1, fields)
+  }
+  for (const fields of ['中国, 运营商', 'Anycast, China, Beijing', '美国, 北京', '中国, 广东省, 未知市'])
+    assert.equal(point(fields), undefined)
+})
