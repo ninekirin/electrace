@@ -117,9 +117,7 @@ export function DiagnosticsDialog(p: Props) {
           )
         })}
       </div>
-      <p className="explain">
-        {tr('路由按当前系统路由表估计。重新检测域名时会使用系统 DNS，不会发送追踪探测。')}
-      </p>
+
       <footer>
         <button className="secondary" onClick={p.settings}>
           <Settings2 size={15} />

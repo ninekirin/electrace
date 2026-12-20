@@ -6,7 +6,7 @@ Electrace 是一个基于 Electron 的桌面路由追踪工具，支持 macOS、
 
 ## 开始使用
 
-- **macOS Apple 芯片**　打开 `release/1.2.0/Electrace-darwin-arm64/Electrace.app`。本地构建使用临时签名，未做 Apple 公证。
+- **macOS Apple 芯片**　打开 `release/1.2.1/Electrace-darwin-arm64/Electrace.app`。本地构建使用临时签名，未做 Apple 公证。
 - **Windows x64**　完整解压压缩包，运行文件夹中的 `Electrace.exe`。保留旁边的运行库和资源目录。此构建没有发行者签名。
 - **Linux x64**　解压 tar.gz，运行 `./Electrace-linux-x64/Electrace`。需要图形桌面、Electron 运行依赖和可用的 Chromium 沙箱。系统引擎需要安装 traceroute。
 - 进入“偏好设置 → 通用 → 界面语言”选择简体中文、繁體中文或 English，点击保存立即生效。系统命令原文和数据源原值保留原始语言。
@@ -132,6 +132,6 @@ npm run archive
 npm run verify:release
 ```
 
-`npm run package:all` 在 `release/1.2.0/` 生成 macOS arm64、Windows x64 和 Linux x64 的目录。`npm run archive` 在 macOS 打包主机上为这三份构建生成压缩包和校验清单。`npm run verify:release` 校验摘要，解压并核对程序文件、随附数据、使用说明和 macOS 临时签名。单平台可直接使用 `npm run package`。跨平台打包需要另行在目标系统验证。
+`npm run package:all` 在 `release/1.2.1/` 生成 macOS arm64、Windows x64 和 Linux x64 的目录。`npm run archive` 在 macOS 打包主机上为这三份构建生成压缩包和校验清单。`npm run verify:release` 校验摘要，解压并核对程序文件、随附数据、使用说明和 macOS 临时签名。单平台可直接使用 `npm run package`。跨平台打包需要另行在目标系统验证。
 
 常规桌面测试使用独立临时配置，只用回环地址发起追踪。OpenStreetMap 和付费接口使用测试替身。`test:apple` 在 macOS 请求 Apple 底图。`test:live` 为主动联网验证，会检查数据库版本，需设置 `NEXTTRACE_TEST_FILE`，使用两个公开 DNS 地址查询 NextTrace、IP.SB、RIPEstat 和反向 DNS。设置 `TEST_LOCAL_PROXY=1` 让联网验证走本机代理，`IPINFO_SAMPLE_FILE` 可指定官方 MMDB 样本。设置 `FULL_MONITOR=1` 可跑完 30 秒的监测。设置 `NEXTTRACE_TEST_FILE` 可实测官方文件导入。设置 `TEST_DOWNLOAD=1` 会通过本机代理测试真实下载。设置 `ELECTRACE_BINARY` 可指定已打包的可执行文件。

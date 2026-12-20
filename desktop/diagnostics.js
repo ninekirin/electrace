@@ -209,13 +209,7 @@ function assess({ adapters, ip, base, target, online, dnsState, tool, iface, eng
         ? tr('系统报告离线，请检查 Wi-Fi、网线或 VPN 连接。')
         : tr('没有可用的非回环网络地址，请检查网络连接和 DHCP 配置。'),
     )
-  if (dnsState === 'failed')
-    add(
-      'dns',
-      'error',
-      tr('DNS 解析失败'),
-      tr('检查域名拼写、IP 版本及系统 DNS 设置。可输入已知 IP 区分解析问题和路由问题。'),
-    )
+  if (dnsState === 'failed') add('dns', 'error', tr('DNS 解析失败'), tr('检查域名、IP 版本和 DNS'))
   if (dnsState === 'resolved' && fake(ip))
     add(
       'fake',
@@ -248,7 +242,7 @@ function assess({ adapters, ip, base, target, online, dnsState, tool, iface, eng
         (base && base.name !== selectedRoute.name
           ? tr('系统默认接口为 {name}。', { name: base.name })
           : '') +
-        tr('隧道可能不返回逐跳 ICMP 响应。可在追踪参数里核对出口，或在允许的网络环境中复测。'),
+        tr('检查网络出口'),
     )
   }
   if (iface && target && target.name !== iface)
@@ -256,37 +250,26 @@ function assess({ adapters, ip, base, target, online, dnsState, tool, iface, eng
       'binding',
       'warn',
       tr('所选接口与系统路由不同'),
-      tr('选择了 {iface}，系统预计走 {name}。源地址选择不保证流量实际改道。', {
+      tr('已选 {iface} · 系统路由 {name}', {
         iface,
         name: target.name,
       }),
     )
   if (!local && base === null)
-    add(
-      'default',
-      'warn',
-      tr('没有检测到默认路由'),
-      tr('当前地址族未配置默认网关。可检查 DHCP、静态路由或 VPN。直连网段仍可能可达。'),
-    )
+    add('default', 'warn', tr('没有检测到默认路由'), tr('检查 DHCP 或静态路由'))
   if (!checks.some((c) => c.id === 'network'))
     add(
       'network',
       'ok',
       local ? tr('本机回环目标') : tr('本机网络接口可用'),
-      local
-        ? tr('不依赖外部网络或网关。')
-        : adapters.map((a) => a.name).join(tr('、')) + tr('。接口可用不代表互联网一定可达。'),
+      local ? ip || 'localhost' : adapters.map((a) => a.name).join(tr('、')),
     )
   if (!checks.some((c) => c.id === 'default'))
     add(
       'default',
       base ? 'ok' : 'info',
       tr('默认路由'),
-      base
-        ? base.name + ' · ' + (base.gateway || tr('直连接口'))
-        : local
-          ? tr('本机回环无需网关。')
-          : tr('系统未提供默认路由信息，无法判断网关配置。'),
+      base ? base.name + ' · ' + (base.gateway || tr('直连接口')) : local ? '—' : tr('未获取到路由信息'),
     )
   if (ip && target !== null)
     add(
@@ -302,23 +285,9 @@ function assess({ adapters, ip, base, target, online, dnsState, tool, iface, eng
       'tunnel',
       'info',
       'VPN / TUN',
-      virtual.length
-        ? tr('发现 {names}，仅凭网卡名称不能断定流量经过隧道。', {
-            names: virtual.map((a) => a.name).join(tr('、')),
-          })
-        : tr('未发现常见隧道接口特征。'),
+      virtual.length ? virtual.map((a) => a.name).join(tr('、')) : tr('未检测到隧道接口'),
     )
-  if (dnsState !== 'failed')
-    add(
-      'dns',
-      dnsState === 'resolved' ? 'ok' : 'info',
-      tr('DNS 解析'),
-      dnsState === 'resolved'
-        ? tr('系统解析得到 ') + ip
-        : dnsState === 'literal'
-          ? tr('数字地址无需 DNS 解析。')
-          : tr('输入域名后可检查系统解析结果。'),
-    )
+  if (dnsState === 'resolved') add('dns', 'ok', tr('DNS 解析'), tr('系统解析得到 ') + ip)
   if (tool.status === 'ready')
     add('tool', 'ok', tr('追踪引擎'), engine === 'nexttrace' ? 'NextTrace · ICMP Socket' : tool.file)
   return checks
@@ -401,11 +370,7 @@ async function diagnose({
     id: 'proxy',
     level: 'info',
     title: tr('系统代理'),
-    detail: proxy
-      ? tr('检测到代理设置。HTTP / SOCKS 代理通常不接管系统探测，TUN 可能改变路由。')
-      : proxy === false
-        ? tr('未检测到已启用的常见代理设置。')
-        : tr('当前环境无法确认系统代理状态。'),
+    detail: proxy ? tr('已启用') : proxy === false ? tr('未启用') : tr('未知'),
   })
   const selected = iface || routes.target?.name || routes.base?.name
   return {

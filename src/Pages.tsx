@@ -56,7 +56,6 @@ export function HistoryPage({ history, change, open, repeat, busy, go, display }
       <div className="page-title">
         <div>
           <h1>{tr('历史记录')}</h1>
-          <p>{tr('仅保存在本机。点击记录即可查看当时的路径，不会重新发起追踪。')}</p>
         </div>
         <button
           className="secondary"
@@ -281,11 +280,6 @@ export function LookupPage({
       <div className="page-title">
         <div>
           <h1>{tr('IP / ASN 查询')}</h1>
-          <p>
-            {local
-              ? tr('使用本地数据库查看 IP 归属地、所属网络或自治系统信息。')
-              : tr('按数据源设置查询公网 IP。ASN 编号反查始终在本机完成。')}
-          </p>
         </div>
         <div className="actions">
           <button className="secondary" title={tr('数据源与主机名')} onClick={() => services()}>
@@ -361,7 +355,7 @@ export function LookupPage({
           <h3 role="status">
             {querying ? tr('正在查询…') : local ? tr('离线查询') : providerName(settings.provider)}
           </h3>
-          <span>{querying ? value : tr('输入地址或编号即可查询，无需向该地址发起探测。')}</span>
+          {querying && <span>{value}</span>}
         </div>
       ) : 'error' in result ? (
         <div role="alert" className="empty">
@@ -426,7 +420,6 @@ export function LookupPage({
                 <strong>{result.v6.toLocaleString()}</strong>
               </div>
             </div>
-            <p>{tr('数量按 DB-IP Lite 快照中的连续地址范围统计，不能直接视为实时 BGP 宣告数量。')}</p>
           </div>
         </section>
       )}

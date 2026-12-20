@@ -278,7 +278,7 @@ export function NodeDetails({
         </dd>
         <dt>{tr('所属组织')}</dt>
         <dd>{node.org || '—'}</dd>
-        <dt title={tr('对应 ASN 数据库中的匹配块，不代表实时 BGP 宣告')}>{tr('匹配网段')}</dt>
+        <dt>{tr('匹配网段')}</dt>
         <dd className="mono">{node.block || '—'}</dd>
         {node.lat != null && node.lon != null && (
           <>

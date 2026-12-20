@@ -59,7 +59,7 @@ export function DatabaseUpdates({ working, busy, action, update }: Props) {
                 [key]: { state: 'current', version: prev[key].version || data.regions[Number(key[1])] },
               },
           )
-          setMessage(providers[key][0] + tr(' 已启用，历史快照保持不变。'))
+          setMessage(providers[key][0] + tr(' 已启用'))
         } else setMessage(tr('已取消更新'))
       }
     } catch (e) {
@@ -84,9 +84,7 @@ export function DatabaseUpdates({ working, busy, action, update }: Props) {
           </button>
         )}
       </div>
-      <p>
-        {tr('点击检查会连接 DB-IP 和 GitHub，不提交查询地址。下载通过校验后立即启用，可恢复内置版本。')}
-      </p>
+
       {active === 'check' && <p role="status">{tr('正在检查版本…')}</p>}
       {catalog && (
         <>
@@ -120,11 +118,7 @@ export function DatabaseUpdates({ working, busy, action, update }: Props) {
               </div>
             )
           })}
-          <p>
-            {tr(
-              'IPinfo Lite 来自公开镜像。ip2region 内容有变化时，下载后检查生成日期。AS 编号反查索引保留内置版本。',
-            )}
-          </p>
+
           {Object.values(catalog).some((v) => v.state === 'unavailable') && (
             <p className="warn">{tr('部分版本不可用，请检查代理设置或稍后再试。')}</p>
           )}

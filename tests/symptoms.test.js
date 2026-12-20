@@ -19,7 +19,7 @@ test('three timeouts trigger an early warning with route evidence', () => {
   assert.equal(evidence({ ...run, error: '未安装工具' }, true, tunnel).id, 'failure')
 })
 test('intermediate silence, later timeouts and a tunnel response are separate findings', () => {
-  assert.equal(evidence({ ...trace(star(1), response(2)), state: 'reached' }, true).id, 'partial')
+  assert.equal(evidence({ ...trace(star(1), response(2)), state: 'reached' }, true), undefined)
   assert.equal(evidence(trace(response(1), star(2), star(3), star(4)), true).id, 'stars')
   assert.equal(evidence(trace(response(1)), true, tunnel).id, 'tunnel')
   assert.equal(evidence(trace(response(4)), true, tunnel), undefined)
@@ -32,7 +32,7 @@ test('MTR reports intermittent silence and a timed finish preserves a successful
   const check = evidence({ ...current, previous: before }, true, tunnel)
   assert.equal(check.id, 'intermittent')
   assert.match(check.detail, /3 轮中有 2 轮/)
-  assert.equal(evidence({ ...current, hops: [star(1), response(2)] }, true).id, 'partial')
+  assert.equal(evidence({ ...current, hops: [star(1), response(2)] }, true), undefined)
   assert.equal(evidence({ ...current, previous: [trace(star(1))] }, true).id, 'all')
 })
 

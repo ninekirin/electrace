@@ -223,7 +223,7 @@ export function AppleMap(props: Props) {
   return (
     <>
       <div className="apple-toolbar">
-        <span className="apple-state" title={tr('由 macOS 原生 MapKit 显示，不请求设备定位')}>
+        <span className="apple-state">
           {!points.length
             ? anycast
               ? tr('任播地址没有唯一可标注的位置')

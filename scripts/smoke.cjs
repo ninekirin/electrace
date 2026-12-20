@@ -150,7 +150,7 @@ async function run() {
     await click('按当前库重查')
     await expectText('已重查 · 还原快照')
     await click('导出')
-    await expectText('使用本次重查的定位结果，历史快照保持不变。')
+    await expectText('导出重查结果')
     await click('关闭')
     await click('已重查 · 还原快照')
     await expectText('按当前库重查')

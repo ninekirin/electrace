@@ -107,13 +107,13 @@ function TokenField({
           {test === 'ok' ? tr('验证通过') : providerError(test)}
         </p>
       )}
-      <p>{tr('验证将查询 1.2.4.8，可能消耗额度。点击保存仅应用当前数据源的新 Token。')}</p>
+      <p>{tr('验证会查询 1.2.4.8，可能消耗额度。')}</p>
       <p>
         {draft.save
-          ? tr('使用系统安全存储。无法加密时不会写入磁盘。')
+          ? tr('使用系统安全存储')
           : state === 'saved'
             ? tr('填入新值将替换并删除已保存的 Token，本次退出后失效。')
-            : tr('新 Token 仅在本次运行中使用，退出后需重新填写。')}
+            : tr('退出后清除')}
       </p>
     </div>
   )
@@ -124,13 +124,11 @@ export function ProviderSettings(props: Props) {
   const { provider, ptr } = settings
   const nt = boot.next
   const descriptions = {
-    offline: tr('内置 IPinfo Lite、DB-IP 和 ip2region。可导入自己的数据库并自定义字段。'),
-    nexttrace: tr(
-      '通过官方 NextTrace 的地址查询模式获取在线标注和 ASN，无需 Token。可继续用系统工具追踪。',
-    ),
-    nextv4: tr('使用 NextTrace 的官方 HTTP 接口，支持中英文地名、ASN 和坐标。需要个人 API Token。'),
-    ipip: tr('需要获 IPIP.NET 城市查询接口授权的 Token。BestTrace 客户端的 Token 未必通用，请先验证。'),
-    ipsb: tr('无需 Token。按 IP.SB 的频率限制排队查询，超过限额时使用离线结果。'),
+    offline: tr('IPinfo Lite、DB-IP、ip2region'),
+    nexttrace: tr('使用 NextTrace CLI，无需 Token'),
+    nextv4: tr('需要个人 API Token'),
+    ipip: tr('需要 IPIP.NET 城市 API Token'),
+    ipsb: tr('无需 Token'),
   }
   return (
     <section className="services">
@@ -209,17 +207,10 @@ export function ProviderSettings(props: Props) {
         )}
         {usesToken(provider) && <TokenField key={provider} {...props} provider={provider} />}
       </div>
-      {provider !== 'offline' && (
-        <p className="explain">
-          {tr(
-            '追踪、IP 查询和手动重查会向所选服务提交公网 IP。在线结果优先，失败时保留离线数据。ASN 编号反查仍在本机完成。',
-          )}
-        </p>
-      )}
+      {provider !== 'offline' && <p className="explain">{tr('公网 IP 将发送给所选服务。')}</p>}
       <div className="setting">
         <div>
           <label htmlFor="ptr-mode">{tr('主机名 · PTR')}</label>
-          <p>{tr('通过反向 DNS 查询公网地址，可能向 DNS 服务器发送 IP。内网地址自动跳过。')}</p>
         </div>
         <select
           id="ptr-mode"

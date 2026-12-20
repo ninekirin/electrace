@@ -335,7 +335,6 @@ export function RouteMap(props: Props) {
                 {tr('Apple 地图')} {apple && <Check size={15} />}
               </button>
             )}
-            <p>{tr('在线地图会向所选地图服务请求当前区域的地图数据，不需要设备定位。')}</p>
           </div>
         )}
       </div>

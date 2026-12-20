@@ -58,9 +58,7 @@ export function Stability({ run }: { run: Run }) {
           <th>{tr('平均 (ms)')}</th>
           <th>{tr('最快 (ms)')}</th>
           <th>{tr('最慢 (ms)')}</th>
-          <th title={tr('按成功应答计算的总体标准差。少于两次或含小于号时不计算。')}>
-            {tr('标准差 (ms)')}
-          </th>
+          <th>{tr('标准差 (ms)')}</th>
           <th title={tr('每跳独立缩放，黄色表示该轮超时，灰色表示该轮未采样')}>{tr('逐轮趋势')}</th>
         </tr>
       </thead>
@@ -132,7 +130,7 @@ export function PathChanges({ run, choose }: { run: Run; choose: (n: number) => 
       <span>
         {tr('目标有响应')} <strong>{successful}</strong> {tr('轮')}
       </span>
-      <span title={tr('相邻两轮同一跳均有应答且 IP 集合没有交集。负载均衡也可能造成变化。')}>
+      <span>
         {tr('应答地址变化')} <strong>{changes.length}</strong> {tr('轮')}
       </span>
       {run.waiting && <span>{tr('等待下一轮')}</span>}

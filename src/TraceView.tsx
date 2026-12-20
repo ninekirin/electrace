@@ -145,7 +145,7 @@ function Summary(p: Props) {
           <circle cx="143" cy="13" r="6" fill="currentColor" />
         </svg>
         <h2>{tr('查看数据经过的每一跳')}</h2>
-        <p>{tr('输入域名或 IP 地址，查看沿途节点、地理位置、自治系统和往返延迟。')}</p>
+
         <button className="link" onClick={p.demo}>
           <Play size={14} />
           {tr('查看示例路线')}
@@ -183,7 +183,7 @@ function Summary(p: Props) {
             </div>
           ))
         ) : (
-          <p>{tr('本跳未收到探测响应。部分设备会限制回复，后续节点仍可能正常到达。')}</p>
+          <p>{tr('无响应')}</p>
         )}
         {hop.annotations && (
           <p>
@@ -446,10 +446,7 @@ function DetailsTable(
         </div>
       </header>
       {prior && comparison && run && list && (
-        <div
-          className="compare-note"
-          title={tr('按跳数对齐。仅当应答地址集合相同且延迟可精确计算时才显示均值差。')}
-        >
+        <div className="compare-note">
           {multi ? (
             <strong>
               {tr('第 {n} 轮', { n: run.round! - 1 })} → {tr('第 {n} 轮', { n: run.round })}
@@ -660,24 +657,17 @@ function DetailsTable(
           </>
         )}
       </div>
-      {run && (
+      {run && (run.enriching || failure || (!busy && !demo && !!run.hops.length)) && (
         <div className="table-note">
           <span>
-            {prior && list ? (
-              tr('按跳数对齐。仅当应答地址集合相同且延迟可精确计算时才显示均值差。')
-            ) : run.enriching ? (
+            {run.enriching ? (
               tr('正在补全 IP 信息与主机名…')
             ) : failure ? (
               <span className="warn">
                 {failure.attempted} · {providerError(failure.onlineError!)}
                 {tr('。部分节点已使用离线数据。')}
               </span>
-            ) : tab === 'stats' ? (
-              tr('汇总各轮相同跳数的实际探测。节点可能变化，超时率不等于业务丢包率。')
-            ) : (
-              (demo ? tr('演示使用虚构节点与延迟，不写入历史。') : tr('* 表示探测超时。')) +
-              tr(' 位置由 IP 估算，连线为示意，虚线跨过未定位的跳。')
-            )}
+            ) : null}
           </span>
           {!busy && !demo && !!run.hops.length && (
             <button

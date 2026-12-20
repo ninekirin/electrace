@@ -85,9 +85,6 @@ function Mapping({
   return (
     <details className="mapping" open>
       <summary>{tr('字段映射')}</summary>
-      <p>
-        {tr('输入测试 IP 即可离线预览。留空或未匹配时使用其他库的数据。清空模板可从候选字段中选择。')}
-      </p>
       <label>
         {tr('测试 IP')}
         <input
@@ -181,19 +178,14 @@ function InterfaceField({
           </option>
         ))}
       </select>
-      <p>
-        {diagnosis?.target
-          ? tr('目标路由 ') +
-            diagnosis.target.name +
-            (diagnosis.target.gateway ? ' → ' + diagnosis.target.gateway : '') +
-            tr('。')
-          : ''}
-        {windows && config.engine === 'system'
-          ? tr('Windows tracert 只支持指定 IPv6 源地址。手动选择 IPv4 出口可使用 NextTrace。')
-          : iface
-            ? tr('按平台指定接口或源地址，实际出口仍受系统路由和 VPN 策略影响。')
-            : tr('跟随目标路由，不自动绕开 VPN。可手动选择其他可用网卡。')}
-      </p>
+      {diagnosis?.target && (
+        <p>
+          {tr('目标路由 ')}
+          {diagnosis.target.name}
+          {diagnosis.target.gateway && ' → ' + diagnosis.target.gateway}
+        </p>
+      )}{' '}
+      {unsupported && <p>{tr('tracert 不支持绑定 IPv4 出口')}</p>}
     </section>
   )
 }
@@ -339,7 +331,7 @@ export function SettingsDialog({
           <div className="setting">
             <div>
               <label htmlFor="save-history">{tr('保存追踪历史')}</label>
-              <p>{tr('保留最近 100 条普通记录和所有收藏。关闭后，已有记录仍保留。')}</p>
+              <p>{tr('最近 100 条及全部收藏')}</p>
             </div>
             <input
               className="switch"
@@ -352,11 +344,7 @@ export function SettingsDialog({
           <div className="setting">
             <div>
               <label htmlFor="map-proxy">{tr('在线查询、OSM 和引擎下载使用本机代理')}</label>
-              <p>
-                {tr(
-                  'HTTP 127.0.0.1:7890。保存后生效，不改变系统追踪或 DNS 路由。Apple 地图使用系统网络。',
-                )}
-              </p>
+              <p>http://127.0.0.1:7890</p>
             </div>
             <input
               className="switch"
@@ -366,11 +354,6 @@ export function SettingsDialog({
               onChange={(e) => set({ ...next, proxy: e.target.checked })}
             />
           </div>
-          <p className="explain">
-            {boot.appleMaps
-              ? tr('每次启动使用离线地图，可在地图左上角切换至 Apple 地图或 OpenStreetMap。')
-              : tr('每次启动使用 Natural Earth 离线地图，可在地图左上角切换至 OpenStreetMap。')}
-          </p>
         </>
       ) : panel === 'engine' ? (
         <>
@@ -397,21 +380,9 @@ export function SettingsDialog({
             </h3>
             {chosen ? (
               <>
-                <p>
-                  {tr('使用并行 ICMP 探测。定位和反向 DNS 由数据源设置控制。')}
-                  {windows
-                    ? tr(
-                        '强制 Socket 模式，不安装或调用 WinDivert。第三方程序仍可能被安全软件提示，建议优先使用系统工具。',
-                      )
-                    : tr('部分系统会限制 ICMP 权限。')}
-                </p>
+                <p>ICMP Socket</p>
                 {!nt.ready && (
                   <>
-                    <p>
-                      {tr(
-                        '从 GitHub 下载并校验官方版本，安装在当前用户的应用数据目录。也可选择本机的同版本官方文件。',
-                      )}
-                    </p>
                     <p className="mono">{nt.asset || tr('暂不支持当前平台')}</p>
                     <div className="install-actions">
                       <button
@@ -438,11 +409,7 @@ export function SettingsDialog({
                 </button>
               </>
             ) : (
-              <p>
-                {windows
-                  ? tr('系统自带 ICMP 追踪。无需额外驱动。')
-                  : tr('使用系统工具，可在追踪参数中选择 UDP 或 ICMP。')}
-              </p>
+              <p>{windows ? 'ICMP' : 'UDP / ICMP'}</p>
             )}
           </div>
           <InterfaceField
@@ -472,7 +439,6 @@ export function SettingsDialog({
           <div className="setting">
             <div>
               <label htmlFor="geo-display">{tr('归属地显示优先级')}</label>
-              <p>{tr('自动模式优先显示国内中文地名。自定义模板优先。')}</p>
             </div>
             <select
               id="geo-display"
@@ -488,7 +454,6 @@ export function SettingsDialog({
           <div className="setting">
             <div>
               <label htmlFor="asn-source">{tr('离线 ASN 优先级')}</label>
-              <p>{tr('自动模式依次使用自定义 ASN、IPinfo Lite 和 DB-IP。')}</p>
             </div>
             <select
               id="asn-source"
@@ -582,11 +547,7 @@ export function SettingsDialog({
               change={(templates) => set({ ...next, templates })}
             />
           )}
-          <p className="explain">
-            {tr(
-              '选择可信来源的 MMDB（≤ 512 MB）或 ip2region v3 XDB（≤ 128 MB）。导入立即生效，恢复内置仅删除应用内副本。保存后应用模板和显示偏好，历史快照保持不变。',
-            )}
-          </p>
+          <p>MMDB ≤ 512 MB · ip2region v3 XDB ≤ 128 MB</p>
           <div className="data-info">
             <p>
               {tr('AS 编号反查始终使用内置索引')} {boot.databases.networks || tr('（不可用）')}
@@ -597,7 +558,6 @@ export function SettingsDialog({
               <button className="link" onClick={() => api.link('ip2region')}>
                 ip2region
               </button>
-              {tr('，不含坐标。')}
             </p>
             <p>
               <button className="link" onClick={() => api.link('ipinfoHome')}>
@@ -691,13 +651,6 @@ export function OptionsDialog({
       <div className="setting">
         <div>
           <label>{tr('探测协议')}</label>
-          <p>
-            {nativeWindows
-              ? tr('系统 tracert 固定使用 ICMP。')
-              : icmp
-                ? tr('NextTrace 使用 ICMP Socket。')
-                : tr('ICMP 模式是否可用取决于系统权限。')}
-          </p>
         </div>
         <div className="segments">
           {!icmp && (
@@ -751,9 +704,6 @@ export function OptionsDialog({
       <div className="setting">
         <div>
           <label>{tr('每跳探测')}</label>
-          <p>
-            {nativeWindows ? tr('Windows tracert 固定为 3 次。') : tr('减少探测次数可以缩短等待时间。')}
-          </p>
         </div>
         <div className="segments">
           {(nativeWindows ? [3] : [1, 3]).map((probes) => (
@@ -874,11 +824,7 @@ export function ExportDialog({ run, close, notify }: Base & { run: Run; notify: 
       <div className="setting">
         <div>
           <label htmlFor="hide-count">{tr('隐藏前几跳')}</label>
-          <p>
-            {hide > 0
-              ? tr('同时隐藏目标名称和地址栏信息。后续节点的地址仍可见，请分享前复核。')
-              : tr('完整导出会包含追踪目标和节点地址。')}
-          </p>
+          {hide > 0 && <p>{tr('隐藏目标和前几跳，保留后续节点 IP')}</p>}
         </div>
         <input
           className="numeric"
@@ -892,7 +838,7 @@ export function ExportDialog({ run, close, notify }: Base & { run: Run; notify: 
         />
       </div>
       {!!run.previous?.length && <p>{tr('导出包含全部轮次。')}</p>}
-      {!!run.checkedAt && <p>{tr('使用本次重查的定位结果，历史快照保持不变。')}</p>}
+      {!!run.checkedAt && <p>{tr('导出重查结果')}</p>}
       <footer>
         <button disabled={pending || !valid} className="secondary" onClick={() => send(true)}>
           <Copy size={15} />
