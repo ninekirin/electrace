@@ -207,7 +207,7 @@ class TraceRunner {
     const { signal } = controller
     const batch = this.lookups?.batch(settings, 'trace', signal, () => notify(run))
     if (batch) run.geoProvider = settings.provider
-    let deadline
+    let deadline, locating
     try {
       notify(run)
       run.address = await resolveTarget(host, config.family, signal, this.resolve)
@@ -216,7 +216,17 @@ class TraceRunner {
       signal.throwIfAborted()
       if (this.origin) {
         notify(run)
-        run.origin = await this.origin(run.address, config, settings, this.geo, signal)
+        locating = Promise.resolve()
+          .then(() => this.origin(run.address, config, settings, this.geo, signal))
+          .then((origin) => {
+            if (origin && !signal.aborted) {
+              run.origin = origin
+              if (run.state === 'running') notify(run)
+            }
+          })
+          .catch(() => {})
+        // Start tracing if address discovery is slow. Save the origin with the final snapshot.
+        await Promise.race([locating, wait(850, undefined, { signal, ref: false })])
         signal.throwIfAborted()
       }
       run.libraries = structuredClone(this.geo.dataStatus?.())
@@ -287,6 +297,7 @@ class TraceRunner {
         await batch.finish(8500)
         delete run.enriching
       }
+      if (locating) await locating
       if (signal.aborted) run.state = signal.reason === 'duration' ? 'finished' : 'stopped'
       if (!run.hops.length && run.previous.length) {
         const completed = run.previous.pop()

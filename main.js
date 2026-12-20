@@ -52,7 +52,7 @@ const lookups = new LookupService({ geo, next, vault, fetch: serviceFetch })
 const runner = new TraceRunner(geo, {
   next,
   lookups,
-  origin: require('./desktop/origin').locateOrigin,
+  origin: require('./desktop/origin').createOriginLocator(),
 })
 let store,
   current,

@@ -90,7 +90,7 @@ function plot(
       const { items } = group
       const active = items.find((n) => n.hop === selected)
       const final = finished && primary.at(-1)?.hop !== '0' && items.includes(primary.at(-1)!)
-      const item = active || (final ? items.at(-1)! : items[0])
+      const item = active || items.find((n) => n.hop === '0') || (final ? items.at(-1)! : items[0])
       const xy = map.latLngToContainerPoint(item.coord)
       const steps = [...new Set(items.map((n) => n.hop))]
       const title = items
@@ -118,7 +118,7 @@ function plot(
         keyboard: true,
         alt: title,
         riseOnHover: true,
-        zIndexOffset: active ? 500 : 0,
+        zIndexOffset: active || item.hop === '0' ? 500 : 0,
         icon: L.divIcon({
           className: 'pin-anchor',
           html: pin,

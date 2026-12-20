@@ -60,47 +60,93 @@ function reflect(url, localAddress, family, signal) {
   })
 }
 
+// Give the primary endpoint a head start, but keep it alive when the
+// fallback starts. Short-lived DNS or TLS delays should not lose the pin.
+async function publicAddress(local, family, signal, read, delay) {
+  const done = new AbortController()
+  const bound = AbortSignal.any([signal, done.signal, AbortSignal.timeout(4600)])
+  const first = family === 6 ? 'https://api6.ipify.org/' : 'https://api.ipify.org/'
+  const second = 'https://api-ipv' + family + '.ip.sb/ip'
+  const query = async (url) => {
+    bound.throwIfAborted()
+    const value = await read(url, local, family, bound)
+    if (isIP(value) !== family || !publicIP(value)) throw Error('invalid address')
+    return value
+  }
+  let timer
+  try {
+    const primary = query(first)
+    const fallback = new Promise((resolve) => {
+      const start = () => resolve(query(second))
+      timer = setTimeout(start, delay)
+      primary.catch(() => {
+        if (timer) {
+          clearTimeout(timer)
+          timer = null
+          start()
+        }
+      })
+    })
+    const aborted = new Promise((_, reject) => {
+      if (bound.aborted) reject(bound.reason)
+      else bound.addEventListener('abort', () => reject(bound.reason), { once: true })
+    })
+    return await Promise.race([Promise.any([primary, fallback]), aborted])
+  } finally {
+    clearTimeout(timer)
+    timer = null
+    done.abort()
+  }
+}
+
+function createOriginLocator(deps = {}) {
+  const recent = {}
+  return (...args) => locateOrigin(...args, { ...deps, recent })
+}
+
 async function locateOrigin(
   target,
   config,
   settings,
   geo,
   signal,
-  { source = routeSource, read = reflect, adapters = interfaces } = {},
+  {
+    source = routeSource,
+    read = reflect,
+    adapters = interfaces,
+    recent,
+    now = Date.now,
+    delay = 900,
+  } = {},
 ) {
   if (!publicIP(target) || signal.aborted) return
   const family = isIP(target)
-  let bound = AbortSignal.any([signal, AbortSignal.timeout(1000)])
+  const bound = AbortSignal.any([signal, AbortSignal.timeout(1000)])
   try {
+    const network = adapters()
     const local = config.iface
-      ? adapters()
-          .find((a) => a.name === config.iface)
-          ?.addresses.find((a) => isIP(a) === family)
+      ? network.find((a) => a.name === config.iface)?.addresses.find((a) => isIP(a) === family)
       : await source(target, bound)
     if (!local || isIP(local) !== family) return
-    let address = publicIP(local)
-    if (!address) {
-      bound = AbortSignal.any([signal, AbortSignal.timeout(2600)])
-      for (const url of [
-        family === 6 ? 'https://api6.ipify.org/' : 'https://api.ipify.org/',
-        'https://api-ipv' + family + '.ip.sb/ip',
-      ]) {
-        bound.throwIfAborted()
-        try {
-          const value = await read(
-            url,
-            local,
-            family,
-            AbortSignal.any([bound, AbortSignal.timeout(1250)]),
-          )
-          if (isIP(value) === family && publicIP(value)) {
-            address = value
-            break
-          }
-        } catch {}
-      }
+    const key = JSON.stringify([
+      target,
+      config.iface,
+      local,
+      network,
+      settings.geoDisplay,
+      settings.language,
+    ])
+    if (recent && recent.key !== key) {
+      recent.key = key
+      delete recent.origin
     }
-    if (!address || bound.aborted) return
+    const previous = () =>
+      !signal.aborted && recent?.origin && now() - recent.at >= 0 && now() - recent.at < 90000
+        ? { ...recent.origin }
+        : undefined
+    const address =
+      publicIP(local) || (await publicAddress(local, family, signal, read, delay).catch(() => undefined))
+    if (!address || signal.aborted) return previous()
     const n = visibleNode(geo.lookup(address), settings.geoDisplay, settings.language)
     // Only keep geographic fields. Never persist the detected IP or its network metadata.
     const origin = { ip: '' }
@@ -116,7 +162,11 @@ async function locateOrigin(
     ]) {
       if (n[k] !== undefined) origin[k] = n[k]
     }
-    if (origin.city || origin.region || Number.isFinite(origin.lat)) return origin
+    if (origin.city || Number.isFinite(origin.lat) || /^(香港|澳门|澳門)/.test(origin.region || '')) {
+      if (recent) Object.assign(recent, { origin: { ...origin }, at: now() })
+      return origin
+    }
+    return previous()
   } catch {}
 }
-module.exports = { locateOrigin, routeSource }
+module.exports = { createOriginLocator, locateOrigin, routeSource }

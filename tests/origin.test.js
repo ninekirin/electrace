@@ -96,3 +96,45 @@ test('MapKit accepts only an explicitly designated leading origin', () => {
   assert.equal(mapPayload(payload).points[0].hop, 0)
   assert.throws(() => mapPayload({ ...payload, points: [point, point] }))
 })
+
+test('slow primary can still supply a valid origin after the secondary fails', async () => {
+  let finish
+  const read = (url) =>
+    url.includes('ipify')
+      ? new Promise((resolve) => {
+          finish = resolve
+        })
+      : (finish('1.1.1.1'), Promise.reject(Error('offline')))
+  const origin = await locateOrigin('1.2.4.8', {}, settings, geo, signal, { read, source, delay: 2 })
+  assert.equal(origin.city, 'Sample')
+})
+test('recent origin is only reused for the same unchanged network and expires after 90s', async () => {
+  let time = 0,
+    fail = false,
+    ip = local
+  const lookup = require('../desktop/origin').createOriginLocator({
+    now: () => time,
+    source: async () => ip,
+    adapters: () => [],
+    read: async () => {
+      if (fail) throw Error('offline')
+      return '1.1.1.1'
+    },
+  })
+  const find = (target = '1.2.4.8') => lookup(target, {}, settings, geo, signal)
+  assert.equal((await find()).city, 'Sample')
+  fail = true
+  time = 89000
+  assert.equal((await find()).city, 'Sample')
+  time = 90000
+  assert.equal(await find(), undefined)
+  fail = false
+  await find()
+  fail = true
+  assert.equal(await find('8.8.8.8'), undefined)
+  fail = false
+  await find()
+  fail = true
+  ip = '10.0.0.3'
+  assert.equal(await find(), undefined)
+})

@@ -382,3 +382,22 @@ test('trace links contribute only their validated host to the target', () => {
   ])
     assert.equal(targetName(input), '')
 })
+
+test('late origin is included when probes have already begun', async () => {
+  const events = []
+  const runner = new TraceRunner(new Geo(), {
+    origin: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 950))
+      events.push('origin')
+      return { ip: '', city: 'Sample', lat: 32, lon: 118 }
+    },
+    launch: () => {
+      events.push('probe')
+      return fakeProcess(' 1 1.2.4.8 2 ms\n')
+    },
+  })
+  const result = await runner.start({ host: '1.2.4.8' }, () => {})
+  assert.deepEqual(events, ['probe', 'origin'])
+  assert.equal(result.origin.city, 'Sample')
+  assert.equal(result.state, 'reached')
+})
