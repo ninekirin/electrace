@@ -66,10 +66,9 @@ async function locateOrigin(
   settings,
   geo,
   signal,
-  { source = routeSource, read = reflect, adapters = interfaces, ask } = {},
+  { source = routeSource, read = reflect, adapters = interfaces } = {},
 ) {
-  if (!settings.locateOrigin || settings.locateOrigin === 'off' || !publicIP(target) || signal.aborted)
-    return
+  if (!publicIP(target) || signal.aborted) return
   const family = isIP(target)
   let bound = AbortSignal.any([signal, AbortSignal.timeout(1000)])
   try {
@@ -81,8 +80,6 @@ async function locateOrigin(
     if (!local || isIP(local) !== family) return
     let address = publicIP(local)
     if (!address) {
-      if (settings.locateOrigin !== 'on' && !(settings.locateOrigin === 'ask' && (await ask?.(signal))))
-        return
       bound = AbortSignal.any([signal, AbortSignal.timeout(2600)])
       for (const url of [
         family === 6 ? 'https://api6.ipify.org/' : 'https://api.ipify.org/',

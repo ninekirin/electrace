@@ -152,7 +152,6 @@ export function NetworkNotice({
   const adapter = [
     'tunnel',
     'all',
-    'stars',
     'intermittent',
     'binding',
     'interface',

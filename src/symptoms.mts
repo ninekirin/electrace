@@ -8,8 +8,7 @@ export function nextAttempt(
   nextReady: boolean,
   report?: Diagnosis,
 ) {
-  if (!run?.address || !run.ended || !issue || !['all', 'stars', 'intermittent'].includes(issue.id))
-    return
+  if (!run?.address || !run.ended || !issue || !['all', 'intermittent'].includes(issue.id)) return
   if (
     !['stopped', 'incomplete', 'finished'].includes(run.state) ||
     report?.checks.some((c) => c.level === 'error')
@@ -70,7 +69,7 @@ export function evidence(run: Run | undefined, active: boolean, report?: Diagnos
       detail: tr('检查 VPN 或 TUN 出口'),
     }
   if (!muted) return
-  if (muted === run.hops.length && (muted >= 3 || run.ended)) {
+  if (muted === run.hops.length && run.ended && run.state !== 'stopped') {
     const previous = run.previous || []
     const replying = previous.filter((r) => r.hops.some((h) => h.ips.length > 0)).length
     if (replying)
@@ -90,17 +89,4 @@ export function evidence(run: Run | undefined, active: boolean, report?: Diagnos
       detail: tunnel ? tr('检查 VPN 和网络出口') : tr('检查出口、协议和网关'),
     }
   }
-  const last = run.hops.at(-1)
-  const reached =
-    last?.ips.includes(run.address || '') &&
-    last.times.some((t) => t !== '*') &&
-    !last.annotations?.some((a) => a.length > 1)
-  if (run.state === 'reached' || (run.state === 'finished' && reached)) return
-  if (run.hops.length >= 3 && run.hops.slice(-3).every(noReply))
-    return {
-      id: 'stars',
-      level: 'warn',
-      title: tr('连续 3 跳以上未响应'),
-      detail: run.ended ? tr('检查出口、协议和最大跳数') : tr('正在继续追踪…'),
-    }
 }

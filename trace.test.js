@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const { valid, parse } = require('./trace')
 test('targets', () => {
   for (const host of ['localhost', 'example.com', '127.0.0.1']) assert.ok(valid(host))
-  for (const host of ['-h', '256.1.1.1', 'a;ls', 'https://example.com', '']) assert.ok(!valid(host))
+  for (const host of ['-h', '256.1.1.1', 'a;ls', 'https:///', '']) assert.ok(!valid(host))
 })
 test('Unix', () =>
   assert.deepEqual(parse(' 1  192.168.1.1  1.020 ms  *  2.2 ms'), {

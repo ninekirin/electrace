@@ -9,9 +9,11 @@ const tunnel = {
 }
 const trace = (...hops) => ({ address, hops, state: 'running' })
 
-test('three timeouts trigger an early warning with route evidence', () => {
+test('only a fully silent completed trace triggers the no-reply warning', () => {
   assert.equal(evidence(trace(star(1), star(2)), true, tunnel), undefined)
-  const run = trace(star(1), star(2), star(3))
+  const pending = trace(star(1), star(2), star(3))
+  assert.equal(evidence(pending, true), undefined)
+  const run = { ...pending, ended: 10, state: 'incomplete' }
   assert.equal(evidence(run, true).id, 'all')
   assert.match(evidence(run, true, tunnel).title, /utun14/)
   assert.equal(evidence(run, false, tunnel), undefined)
@@ -20,7 +22,10 @@ test('three timeouts trigger an early warning with route evidence', () => {
 })
 test('intermediate silence, later timeouts and a tunnel response are separate findings', () => {
   assert.equal(evidence({ ...trace(star(1), response(2)), state: 'reached' }, true), undefined)
-  assert.equal(evidence(trace(response(1), star(2), star(3), star(4)), true).id, 'stars')
+  assert.equal(
+    evidence({ ...trace(response(1), star(2), star(3), star(4)), ended: 10 }, true),
+    undefined,
+  )
   assert.equal(evidence(trace(response(1)), true, tunnel).id, 'tunnel')
   assert.equal(evidence(trace(response(4)), true, tunnel), undefined)
   assert.equal(evidence(trace(response(1)), true), undefined)

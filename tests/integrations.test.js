@@ -133,9 +133,13 @@ test('catalogs have matching keys, interpolation, localization of old errors and
     tool: { status: 'ready', file: 'traceroute' },
   })
   for (const check of checks) assert.doesNotMatch(check.title + ' ' + check.detail, /[\u3400-\u9fff]/)
-  const warn = evidence({ state: 'running', hops: Array(3).fill({ ips: [], times: ['*'] }) }, true, {
-    checks,
-  })
+  const warn = evidence(
+    { state: 'incomplete', ended: 10, hops: Array(3).fill({ ips: [], times: ['*'] }) },
+    true,
+    {
+      checks,
+    },
+  )
   assert.match(warn.title, /No response from 3 hops.*utun14/)
   setLanguage('zh-TW')
   assert.equal(tr('主机名'), '主機名稱')

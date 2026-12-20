@@ -351,10 +351,34 @@ test('origin is resolved before probes and is excluded from trace counts and exp
       return fakeProcess(' 1 1.2.4.8 2 ms\n')
     },
   })
-  const run = await runner.start({ host: '1.2.4.8' }, () => {}, { locateOrigin: 'on' })
+  const run = await runner.start({ host: '1.2.4.8' }, () => {}, {})
   assert.deepEqual(order, ['origin', 'probe'])
   assert.equal(run.hops.length, 1)
   assert.equal(run.origin.city, 'StartFixture')
   for (const type of ['json', 'txt', 'csv'])
     assert.doesNotMatch(require('../desktop/export').report(run, type), /StartFixture/)
+})
+
+test('trace links contribute only their validated host to the target', () => {
+  for (const [input, expected] of [
+    ['http://baidu.com/', 'baidu.com'],
+    ['[http://baidu.com/](http://baidu.com/)', 'baidu.com'],
+    ['wss://123.11.22.33/12/123431/123', '123.11.22.33'],
+    ['https://User:secret@Example.COM:443/login?token=secret#value', 'example.com'],
+    ['ws://[2001:db8::a]:123/api', '2001:db8::a'],
+    ['https://例子.测试/文档', 'xn--fsqu00a.xn--0zwm56d'],
+    ['https://example.net/' + 'a'.repeat(5000), 'example.net'],
+  ])
+    assert.equal(targetName(input), expected, input)
+  for (const input of [
+    'https:///missing',
+    'file:///tmp/test',
+    'https://127.1/',
+    'ws://127.0.0.1:65536',
+    'https://0x7f000001/a',
+    'https://--help/',
+    'https://evil.test\\@host.test/',
+    'http://a b/',
+  ])
+    assert.equal(targetName(input), '')
 })

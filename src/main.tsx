@@ -1,3 +1,4 @@
+import { extractTarget } from '../desktop/target.mjs'
 import { tr, setLanguage, describe } from '../desktop/locale.mjs'
 import { AppleMapSupport } from './AppleMap'
 import {
@@ -266,6 +267,11 @@ function App({ boot: initial }: { boot: Boot }) {
   }
   async function start(host: string, params = config) {
     if (busy || !host.trim()) return
+    host = extractTarget(host)
+    if (!host) {
+      notify(tr('目标格式无效'))
+      return
+    }
     cancelRecheck()
     setView(0)
     const active = { ...settings.config, ...params }
@@ -280,8 +286,6 @@ function App({ boot: initial }: { boot: Boot }) {
     try {
       const trace = await api.start({ host, config: active }, ++sequence.current)
       sequence.current++
-      if (trace.originMode)
-        setBoot((old) => ({ ...old, settings: { ...old.settings, locateOrigin: trace.originMode! } }))
       setRun(trace)
       if (trace.warning) notify(describe(trace.warning))
       setHistory(await api.list())
@@ -390,10 +394,18 @@ function App({ boot: initial }: { boot: Boot }) {
                   disabled={busy}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
+                  onPaste={(e) => {
+                    const text = e.clipboardData.getData('text/plain')
+                    const host = extractTarget(text)
+                    if (host && host !== text.trim()) {
+                      e.preventDefault()
+                      setDraft(host)
+                    }
+                  }}
                   aria-label={tr('追踪目标')}
-                  placeholder={tr('输入域名、IPv4 或 IPv6 地址')}
+                  placeholder={tr('输入域名、IP 或链接')}
                   spellCheck="false"
-                  maxLength={512}
+                  maxLength={32768}
                 />
                 {draft && !busy && (
                   <button

@@ -190,7 +190,7 @@ class TraceRunner {
   async start(request, notify, settings = {}) {
     if (this.controller) throw Error('有追踪正在进行')
     const host = targetName(request?.host)
-    if (!host) throw Error('请输入有效的域名或 IP 地址，不含协议、端口和路径')
+    if (!host) throw Error('目标格式无效')
     const config = options(request.config, this.platform)
     const run = {
       id: randomUUID(),
@@ -214,7 +214,7 @@ class TraceRunner {
       signal.throwIfAborted()
       const command = await this.command(run.address, config)
       signal.throwIfAborted()
-      if (this.origin && settings.locateOrigin && settings.locateOrigin !== 'off') {
+      if (this.origin) {
         notify(run)
         run.origin = await this.origin(run.address, config, settings, this.geo, signal)
         signal.throwIfAborted()

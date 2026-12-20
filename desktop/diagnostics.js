@@ -339,7 +339,7 @@ async function diagnose({
       id: 'input',
       level: 'warn',
       title: tr('目标格式无效'),
-      detail: tr('请输入域名或完整 IP 地址，无需协议、端口或路径。'),
+      detail: tr('输入域名、IP 或链接'),
     })
   if (ip && family !== 'auto' && version !== Number(family))
     checks.unshift({

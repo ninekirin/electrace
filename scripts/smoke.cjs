@@ -215,9 +215,28 @@ async function run() {
     await page.getByLabel('追踪目标').fill('127.0.0.1')
     await click('开始追踪')
     await expectText('目标地址和所选 IP 版本不匹配')
-    await page.getByLabel('追踪目标').fill('https://invalid.test/path')
+    const input = page.getByLabel('追踪目标')
+    for (const [url, host] of [
+      ['http://baidu.com/', 'baidu.com'],
+      ['wss://123.11.22.33/12/123431/123', '123.11.22.33'],
+    ]) {
+      await input.evaluate((el, url) => {
+        const data = new DataTransfer()
+        data.setData('text/plain', url)
+        el.dispatchEvent(
+          new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+        )
+      }, url)
+      assert.equal(await input.inputValue(), host)
+    }
+    await input.fill('wss://[::1]:443/path?secret=test')
     await click('开始追踪')
-    await expectText('请输入有效的域名或 IP 地址，不含协议、端口和路径')
+    await page.locator('tbody tr').filter({ hasText: '::1' }).first().waitFor()
+    await button('开始追踪').waitFor()
+    assert.equal(await input.inputValue(), '::1')
+    await input.fill('https:///missing-host')
+    await click('开始追踪')
+    await expectText('目标格式无效')
     assert.deepEqual(errors, [])
     console.log('Electrace desktop smoke checks passed')
   } catch (e) {

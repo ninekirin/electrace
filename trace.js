@@ -1,3 +1,4 @@
+const { extractTarget } = require('./desktop/target.mjs')
 const { isIP } = require('node:net')
 const { domainToASCII } = require('node:url')
 const path = require('node:path')
@@ -10,8 +11,8 @@ function canonical(ip) {
 }
 
 function targetName(value) {
-  if (typeof value !== 'string' || value.length > 512) return ''
-  const raw = value.trim()
+  const raw = extractTarget(value)
+  if (raw.length > 512) return ''
   if (!raw || /[\s\x00-\x1f\x7f\\/?#@%\[\]]/u.test(raw)) return ''
   if (isIP(raw)) return canonical(raw)
   if (raw.includes(':')) return ''

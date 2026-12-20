@@ -5,7 +5,7 @@ const { History } = require('../desktop/history')
 const { mapPayload } = require('../desktop/apple')
 const signal = new AbortController().signal
 const local = '192.168.1.5'
-const settings = { locateOrigin: 'ask', language: 'zh-CN' }
+const settings = { language: 'zh-CN' }
 const geo = {
   lookup(ip) {
     return {
@@ -22,40 +22,30 @@ const geo = {
 }
 const source = async () => local
 
-test('first-use consent precedes reflection and only the location is retained', async () => {
+test('reflection runs automatically and only the location is retained', async () => {
   const order = []
   const result = await locateOrigin('1.2.4.8', {}, settings, geo, signal, {
     source,
-    ask: async () => {
-      order.push('ask')
-      return true
-    },
     read: async (url, addr, family) => {
       order.push([url, addr, family])
       return '1.1.1.1'
     },
   })
-  assert.deepEqual(order, ['ask', ['https://api.ipify.org/', local, 4]])
+  assert.deepEqual(order, [['https://api.ipify.org/', local, 4]])
   assert.deepEqual(result, { ip: '', city: 'Sample', lat: 32, lon: 119 })
 })
-test('declined, disabled, cancelled and nonpublic queries never call a reflector', async () => {
+test('cancelled and nonpublic queries never call a reflector', async () => {
   let calls = 0
   const deps = {
     source,
-    ask: async () => false,
     read: () => {
       calls++
       return '8.8.8.8'
     },
   }
   for (const addr of ['127.0.0.1', '::1', '192.168.1.1', '198.18.0.1', '203.0.113.4'])
-    assert.equal(await locateOrigin(addr, {}, { locateOrigin: 'on' }, geo, signal, deps), undefined)
-  for (const mode of ['ask', 'local', 'off'])
-    assert.equal(await locateOrigin('1.2.4.8', {}, { locateOrigin: mode }, geo, signal, deps), undefined)
-  assert.equal(
-    await locateOrigin('1.2.4.8', {}, { locateOrigin: 'on' }, geo, AbortSignal.abort(), deps),
-    undefined,
-  )
+    assert.equal(await locateOrigin(addr, {}, settings, geo, signal, deps), undefined)
+  assert.equal(await locateOrigin('1.2.4.8', {}, settings, geo, AbortSignal.abort(), deps), undefined)
   assert.equal(calls, 0)
 })
 test('manual egress selects the correct family and never falls back to another adapter', async () => {
@@ -67,8 +57,7 @@ test('manual egress selects the correct family and never falls back to another a
       return addresses.length === 1 ? '1.1.1.1' : '2606:4700:4700::1111'
     },
   }
-  const lookup = (iface) =>
-    locateOrigin('2001:4860:4860::8888', { iface }, { locateOrigin: 'on' }, geo, signal, deps)
+  const lookup = (iface) => locateOrigin('2001:4860:4860::8888', { iface }, settings, geo, signal, deps)
   assert.equal(await lookup('missing'), undefined)
   assert.equal((await lookup('en0')).city, 'Sample')
   assert.deepEqual(addresses, [
@@ -85,22 +74,21 @@ test('direct public sources work offline and invalid responses never generate an
       return '10.0.0.1'
     },
   }
-  assert.equal((await locateOrigin('1.2.4.8', {}, { locateOrigin: 'local' }, geo, signal, deps)).lat, 32)
+  assert.equal((await locateOrigin('1.2.4.8', {}, settings, geo, signal, deps)).lat, 32)
   assert.equal(reads, 0)
-  assert.equal(
-    await locateOrigin('1.2.4.8', {}, { locateOrigin: 'on' }, geo, signal, { ...deps, source }),
-    undefined,
-  )
+  assert.equal(await locateOrigin('1.2.4.8', {}, settings, geo, signal, { ...deps, source }), undefined)
   assert.equal(reads, 2)
 })
-test('old profiles ask first and origin consent persists', (t) => {
+test('legacy origin flags no longer disable automatic detection', async (t) => {
   const history = new History(':memory:')
   t.after(() => history.close())
-  const prefs = history.getSettings()
-  assert.equal(prefs.locateOrigin, 'ask')
-  history.setSettings({ ...prefs, locateOrigin: 'local' })
-  assert.equal(history.getSettings().locateOrigin, 'local')
-  assert.throws(() => history.setSettings({ ...prefs, locateOrigin: 'invalid' }))
+  const prefs = history.setSettings({ ...history.getSettings(), locateOrigin: 'off' })
+  assert.equal(prefs.locateOrigin, undefined)
+  assert.equal(
+    (await locateOrigin('1.2.4.8', {}, prefs, geo, signal, { source, read: async () => '1.1.1.1' }))
+      .city,
+    'Sample',
+  )
 })
 test('MapKit accepts only an explicitly designated leading origin', () => {
   const point = { hop: 0, origin: true, lat: 20, lon: 120, primary: true }
